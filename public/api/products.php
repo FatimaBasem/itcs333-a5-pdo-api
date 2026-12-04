@@ -26,15 +26,16 @@ function validateProduct(array $data): array
 {
     $errors = [];
 
-    $name = trim((string)($data['name'] ?? ''));
+    $rawName = $data['name'] ?? null;
+    $name = is_string($rawName) ? trim($rawName) : '';
 
-    if ($name === '' || strlen($name) > 100) {
+    if ($name === '' || mb_strlen($name) > 100) {
         $errors['name'] = 'Name is required and must be 1-100 characters.';
     }
 
     if (!isset($data['price']) ||
-        !is_numeric($data['price']) ||
         is_bool($data['price']) ||
+        !is_numeric($data['price']) ||
         (float)$data['price'] < 0) {
         $errors['price'] = 'Price must be a number greater than or equal to 0.';
     }
